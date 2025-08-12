@@ -1,0 +1,38 @@
+services:
+  stork-server:
+    build:
+      context: .
+    #  dockerfile: stork-server/Dockerfile.stork-server
+      dockerfile: stork-server/Dockerfile.stork-server
+    container_name: stork-server
+    entrypoint: ["stork-server"]
+    command: ["/usr/bin/stork-server", "--use-env-file","--env-file=/etc/stork/server.env"]
+    volumes:
+      - ./stork-server/config/server.env:/etc/stork/server.env:ro
+    ports:
+      - "8080:8080"
+    networks: [kea-net]
+
+  # stork-agent:
+  #   build:
+  #     context: .
+  #     dockerfile: stork-agent/Dockerfile.stork-agent
+  #   container_name: stork-agent
+  #   env_file: ./stork-agent/config/agent.env
+  #   command: ["/usr/bin/stork-agent", "--use-env-file", "--env-file=/etc/stork/agent.env"]
+  #   volumes:
+  #     - ./stork-agent/config/agent.env:/etc/stork/agent.env:ro
+  #     - kea-socket:/var/run/kea:ro   # lets agent see Kea’s control socket
+  #     # If socket perms bite, uncomment:
+  #     # user: "100:101"
+  #   depends_on: [stork-server]
+  #   networks: [kea-net]
+
+volumes:
+  kea-socket:
+    name: kea-socket
+    external: true
+
+networks:
+  kea-net:
+    name: kea-net

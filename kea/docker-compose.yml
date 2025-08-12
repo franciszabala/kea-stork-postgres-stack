@@ -1,0 +1,51 @@
+services:
+  kea-dhcp4:
+    build:
+      context: .
+      dockerfile: dhcp4/Dockerfile.dhcp4
+    container_name: kea-dhcp4
+    # Host networking so DHCP works on your LAN
+    network_mode: host
+    # Kea needs raw socket + low port access
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+      - NET_BIND_SERVICE
+    volumes:
+      - ./dhcp4/config/kea-dhcp4.conf:/etc/kea/kea-dhcp4.conf:ro
+      - kea-socket:/var/run/kea
+    entrypoint:   ["/bin/bash","-lc",
+      "mkdir -p /var/run/kea \
+        && chown root:101 /var/run/kea \
+        && chmod 0750 /var/run/kea \        
+        && umask 007 \                      
+        && rm -f /var/run/kea/*.pid \
+        && exec /usr/sbin/kea-dhcp4 -c /etc/kea/kea-dhcp4.conf"
+    ]
+      
+    # no ports: broadcasts won’t use port-mapping
+
+  kea-ctrl-agent:
+    build:
+      context: .
+      dockerfile: ctrl-agent/Dockerfile.ctrl-agent
+    container_name: kea-ctrl-agent
+    # stays on docker bridge; talks to Kea via UNIX socket
+    networks: [kea-net]
+    depends_on: [kea-dhcp4]
+    volumes:
+      - ./ctrl-agent/config/kea-ctrl-agent.conf:/etc/kea/kea-ctrl-agent.conf:ro
+      - ./ctrl-agent/config/agent.env:/etc/stork/agent.env:ro
+      - kea-socket:/var/run/kea
+    # no ports needed unless you want external REST
+
+volumes:
+  kea-socket:
+    name: kea-socket  # shared across stacks
+    external: true
+
+networks:
+  kea-net:
+    name: kea-net
+
+##########PERMISSIKONS ISSUE

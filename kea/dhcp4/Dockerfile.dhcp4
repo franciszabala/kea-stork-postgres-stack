@@ -1,0 +1,29 @@
+FROM debian:bookworm
+
+# Environment vars (optional, but helpful)
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Install curl and dependencies
+RUN apt-get update && apt-get install -y curl gnupg apt-transport-https lsb-release ca-certificates
+
+# Setup ISC Kea 3.0 repo via Cloudsmith
+RUN curl -1sLf 'https://dl.cloudsmith.io/public/isc/kea-3-0/setup.deb.sh' | bash
+
+# Install Kea packages
+RUN apt-get update && apt-get install -y \
+    isc-kea-dhcp4 \
+    isc-kea-mysql \
+    isc-kea-pgsql \
+    isc-kea-hooks 
+
+
+# RUN mkdir -p /var/run/kea && \
+#     chown _kea:_kea /var/run/kea && \
+#     chmod 0750 /var/run/kea
+# 8000 command control channel
+# 8001 HA MT
+# 67 blq
+EXPOSE 8000-8001/tcp 67/tcp 67/udp
+
+# Default command (adjust config path if needed)
+CMD ["/usr/sbin/kea-dhcp4", "-c", "/etc/kea/kea-dhcp4.conf"]

@@ -1,0 +1,22 @@
+FROM debian:bookworm
+
+# Environment vars (optional, but helpful)
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Install curl and dependencies
+RUN apt-get update && apt-get install -y curl gnupg apt-transport-https lsb-release ca-certificates
+
+# Setup ISC Kea 3.0 repo via Cloudsmith
+RUN curl -1sLf 'https://dl.cloudsmith.io/public/isc/stork/cfg/setup/bash.deb.sh' | bash
+
+# Install Kea packages
+RUN apt-get update && apt-get install -y \
+    isc-stork-server
+
+# 8000 command control channel
+# 8001 HA MT
+# 67 blq
+# EXPOSE 8000/tcp
+
+# Default command (adjust config path if needed)
+CMD ["/usr/bin/stork-server", "--use-env-file", "--env-file=/etc/stork/server.env"]

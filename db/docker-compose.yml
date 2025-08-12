@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: kea-postgres
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: youruser
+      POSTGRES_PASSWORD: yourpassword
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [kea-net]
+    ports:
+      - "5432:5432"  # <-- makes Postgres available on host:5432
+
+volumes:
+  pgdata:
+
+networks:
+  kea-net:
+    name: kea-net
